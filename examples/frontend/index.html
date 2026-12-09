@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Task & Document AI Assistant</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5c677d;
+      --border: #dfe4ec;
+      --primary: #1d5cff;
+      --primary-hover: #1549d1;
+      --danger: #c62828;
+      --ok: #1b5e20;
+      --warn: #8d5b00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 28px auto;
+      padding: 0 18px 48px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0 0 4px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .two-col {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fafbfd;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cfd6e2;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button.secondary {
+      background: #2b3445;
+    }
+
+    button.danger {
+      background: var(--danger);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .eval-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 14px;
+    }
+
+    .eval-item:last-child {
+      border-bottom: none;
+    }
+
+    .doc-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      background: #fcfdff;
+    }
+
+    .doc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #eef2ff;
+      color: var(--primary);
+      margin-right: 6px;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-top: 1px dashed #e5e9f0;
+      font-size: 14px;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .task-left input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
+
+    .done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .msg {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--ok);
+    }
+
+    .err {
+      color: var(--danger);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-head select {
+      width: auto;
+      min-width: 170px;
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Smart Task & Document AI Assistant</h1>
+        <div class="subtitle">Topic A16 (Python LLM) | Student IDs: 72997 &amp; 73959</div>
+      </div>
+      <button class="secondary" onclick="refreshAll()">Refresh All</button>
+    </div>
+
+    <div class="card">
+      <h2>SQL Relational Analytics (JOIN &amp; Aggregates)</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total Docs</div>
+          <div class="stat-value" id="stat-total-docs">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Completed</div>
+          <div class="stat-value" id="stat-completed">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Failed</div>
+          <div class="stat-value" id="stat-failed">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Extracted Tasks</div>
+          <div class="stat-value" id="stat-total-tasks">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tasks Done</div>
+          <div class="stat-value" id="stat-done-tasks">0</div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Documents</th>
+            <th>Extracted Tasks</th>
+            <th>Avg Latency (ms)</th>
+          </tr>
+        </thead>
+        <tbody id="category-breakdown-body">
+          <tr><td colspan="4" class="subtitle">No data yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>1. Analyze New Document</h2>
+        <form id="analyze-form">
+          <input id="doc-title" type="text" placeholder="Document title (e.g. Q4 Release Notes)" required />
+          <select id="doc-category">
+            <option value="ENGINEERING">ENGINEERING</option>
+            <option value="INCIDENT">INCIDENT</option>
+            <option value="PRODUCT">PRODUCT</option>
+            <option value="OPERATIONS">OPERATIONS</option>
+            <option value="GENERAL">GENERAL</option>
+          </select>
+          <textarea id="doc-text" placeholder="Paste meeting notes or requirements (min 15 chars)..." required></textarea>
+          <button type="submit">Extract Summary &amp; Tasks</button>
+          <div id="analyze-status" class="msg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>2. Model Quality Evaluation Benchmark</h2>
+        <div class="subtitle" style="margin-bottom: 12px;">
+          Runs fixed test corpus (including schema &amp; classification checks) and logs metrics to SQL.
+        </div>
+        <button onclick="runEvaluation()">Run Evaluation Suite</button>
+        <div id="eval-status" class="msg"></div>
+        <div id="eval-history" style="margin-top: 12px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>3. Persisted Documents &amp; Extracted Tasks</h2>
+        <select id="status-filter" onchange="loadAnalyses()">
+          <option value="">All Statuses</option>
+          <option value="COMPLETED">COMPLETED</option>
+          <option value="FAILED">FAILED</option>
+          <option value="PENDING">PENDING</option>
+        </select>
+      </div>
+      <div id="analyses-list">
+        <div class="subtitle" style="margin-top: 10px;">No documents found.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadStatsAndBreakdown(analyses = null) {
+      try {
+        const res = await fetch(`${API_BASE}/api/stats`);
+        if (!res.ok) throw new Error(`Stats HTTP ${res.status}`);
+        const stats = await res.json();
+
+        document.getElementById("stat-total-docs").textContent = stats.total_analyses ?? 0;
+        document.getElementById("stat-completed").textContent = stats.completed_analyses ?? 0;
+        document.getElementById("stat-failed").textContent = stats.failed_analyses ?? 0;
+        document.getElementById("stat-total-tasks").textContent = stats.total_tasks ?? 0;
+        document.getElementById("stat-done-tasks").textContent = stats.completed_tasks ?? 0;
+
+        const docs = analyses ?? (await (await fetch(`${API_BASE}/api/analyses`)).json());
+        renderCategoryBreakdown(Array.isArray(docs) ? docs : []);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderCategoryBreakdown(docs) {
+      const tbody = document.getElementById("category-breakdown-body");
+      if (!docs.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="subtitle">No data yet.</td></tr>';
+        return;
+      }
+
+      const map = new Map();
+      for (const d of docs) {
+        const cat = d.category || "GENERAL";
+        const current = map.get(cat) || { docs: 0, tasks: 0, latencySum: 0, latencyCount: 0 };
+        current.docs += 1;
+        current.tasks += Array.isArray(d.tasks) ? d.tasks.length : 0;
+        if (typeof d.latency_ms === "number") {
+          current.latencySum += d.latency_ms;
+          current.latencyCount += 1;
+        }
+        map.set(cat, current);
+      }
+
+      tbody.innerHTML = Array.from(map.entries())
+        .map(([cat, info]) => {
+          const avgLat = info.latencyCount ? (info.latencySum / info.latencyCount).toFixed(2) : "0.00";
+          return `
+            <tr>
+              <td><strong>${escapeHtml(cat)}</strong></td>
+              <td>${info.docs}</td>
+              <td>${info.tasks}</td>
+              <td>${avgLat}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    async function loadAnalyses() {
+      const filterStatus = document.getElementById("status-filter").value;
+      const url = filterStatus
+        ? `${API_BASE}/api/analyses?status=${encodeURIComponent(filterStatus)}`
+        : `${API_BASE}/api/analyses`;
+
+      const container = document.getElementById("analyses-list");
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Analyses HTTP ${res.status}`);
+        const docs = await res.json();
+
+        if (!Array.isArray(docs) || docs.length === 0) {
+          container.innerHTML = '<div class="subtitle" style="margin-top: 10px;">No documents found.</div>';
+          return docs || [];
+        }
+
+        container.innerHTML = docs
+          .map((doc) => {
+            const points = Array.isArray(doc.key_points) ? doc.key_points : [];
+            const tasks = Array.isArray(doc.tasks) ? doc.tasks : [];
+
+            const pointsHtml = points.length
+              ? `<ul style="margin: 6px 0 10px; padding-left: 20px; font-size: 14px;">${points
+                  .map((p) => `<li>${escapeHtml(p)}</li>`)
+                  .join("")}</ul>`
+              : "";
+
+            const tasksHtml = tasks.length
+              ? tasks
+                  .map(
+                    (t) => `
+                    <div class="task-row">
+                      <div class="task-left">
+                        <input
+                          type="checkbox"
+                          ${t.is_completed ? "checked" : ""}
+                          onchange="toggleTask(${t.id}, this.checked)"
+                        />
+                        <span class="${t.is_completed ? "done" : ""}">${escapeHtml(t.title)}</span>
+                      </div>
+                      <span class="subtitle">${escapeHtml(t.priority)}${t.due_hint ? ` · ${escapeHtml(t.due_hint)}` : ""}</span>
+                    </div>
+                  `
+                  )
+                  .join("")
+              : '<div class="subtitle">No extracted tasks.</div>';
+
+            return `
+              <div class="doc-card">
+                <div class="doc-top">
+                  <div>
+                    <strong>#${doc.id} — ${escapeHtml(doc.title)}</strong>
+                    <span class="badge">${escapeHtml(doc.category)}</span>
+                    <span class="badge">${escapeHtml(doc.status)}</span>
+                    ${doc.urgency ? `<span class="badge">Urgency: ${escapeHtml(doc.urgency)}</span>` : ""}
+                    ${doc.sentiment ? `<span class="badge">${escapeHtml(doc.sentiment)}</span>` : ""}
+                  </div>
+                  <button class="danger" onclick="deleteAnalysis(${doc.id})">Delete</button>
+                </div>
+                <div style="font-size: 14px; margin-bottom: 6px;">
+                  ${escapeHtml(doc.summary || doc.error_message || "")}
+                </div>
+                ${pointsHtml}
+                <div class="subtitle" style="margin-bottom: 6px;">
+                  Provider: ${escapeHtml(doc.provider_used || "-")} (${escapeHtml(doc.model_used || "-")}) ·
+                  Latency: ${doc.latency_ms ?? 0} ms · Retries: ${doc.retry_count ?? 0}
+                </div>
+                ${tasksHtml}
+              </div>
+            `;
+          })
+          .join("");
+
+        return docs;
+      } catch (err) {
+        container.innerHTML = `<div class="msg err" style="margin-top: 10px;">Failed to load documents: ${escapeHtml(err.message)}</div>`;
+        return [];
+      }
+    }
+
+    async function loadEvaluations() {
+      const container = document.getElementById("eval-history");
+      try {
+        const res = await fetch(`${API_BASE}/api/evaluations`);
+        if (!res.ok) throw new Error(`Evaluations HTTP ${res.status}`);
+        const runs = await res.json();
+
+        if (!Array.isArray(runs) || runs.length === 0) {
+          container.innerHTML = '<div class="subtitle">No evaluation runs yet.</div>';
+          return;
+        }
+
+        container.innerHTML = runs
+          .map((run) => {
+            const schemaRate = run.schema_pass_rate ?? 0;
+            const accuracyPct = ((run.avg_accuracy_score ?? 0) * 100).toFixed(1);
+            const avgLat = run.avg_latency_ms ?? 0;
+            return `
+              <div class="eval-item">
+                <strong>Run #${run.id}</strong> (${escapeHtml(run.model_name || run.provider || "model")}) —
+                Schema Pass: <strong>${schemaRate}%</strong> |
+                Avg Score: <strong>${accuracyPct}%</strong> (${run.passed_cases ?? 0}/${run.total_cases ?? 0}) |
+                Avg Latency: <strong>${avgLat} ms</strong>
+              </div>
+            `;
+          })
+          .join("");
+      } catch (err) {
+        container.innerHTML = `<div class="msg err">Failed to load evaluations: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function runEvaluation() {
+      const statusEl = document.getElementById("eval-status");
+      statusEl.className = "msg";
+      statusEl.textContent = "Running benchmark...";
+      try {
+        const res = await fetch(`${API_BASE}/api/evaluations/run`, { method: "POST" });
+        if (!res.ok) throw new Error(`Benchmark HTTP ${res.status}`);
+        await loadEvaluations();
+        statusEl.textContent = "Benchmark completed and saved to SQL.";
+      } catch (err) {
+        statusEl.className = "msg err";
+        statusEl.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    async function toggleTask(taskId, isCompleted) {
+      try {
+        const res = await fetch(`${API_BASE}/api/tasks/${taskId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ is_completed: isCompleted }),
+        });
+        if (!res.ok) throw new Error(`Task update HTTP ${res.status}`);
+        await refreshAll();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function deleteAnalysis(analysisId) {
+      try {
+        const res = await fetch(`${API_BASE}/api/analyses/${analysisId}`, { method: "DELETE" });
+        if (!res.ok) throw new Error(`Delete HTTP ${res.status}`);
+        await refreshAll();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById("analyze-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("analyze-status");
+      statusEl.className = "msg";
+      statusEl.textContent = "Analyzing document...";
+
+      const title = document.getElementById("doc-title").value.trim();
+      const category = document.getElementById("doc-category").value;
+      const rawText = document.getElementById("doc-text").value.trim();
+
+      try {
+        const res = await fetch(`${API_BASE}/api/analyses`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, category, raw_text: rawText }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || `Request failed (${res.status})`);
+        }
+        document.getElementById("doc-title").value = "";
+        document.getElementById("doc-text").value = "";
+        statusEl.textContent = `Analysis #${data.id} saved (${data.status}).`;
+        await refreshAll();
+      } catch (err) {
+        statusEl.className = "msg err";
+        statusEl.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    async function refreshAll() {
+      const docs = await loadAnalyses();
+      await Promise.all([loadStatsAndBreakdown(docs), loadEvaluations()]);
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
